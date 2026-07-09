@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>티거스톤이 계산을 도와줄게 🐯</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --gray-50:#FAF9F7;
+    --gray-100:#F2F0EC;
+    --gray-200:#E4E0D8;
+    --gray-300:#CFC9BC;
+    --gray-400:#A69C89;
+    --gray-500:#7D735F;
+    --gray-600:#5C5346;
+    --gray-700:#403A30;
+    --gray-800:#2A2620;
+    --gray-900:#191612;
+    --card-bg:#FFFFFF;
+    --shadow: 0 2px 10px rgba(42,38,32,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--gray-50);
+    font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;
+    color:var(--gray-800);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px;}
+
+  /* Header */
+  .hero{
+    background:var(--gray-800);
+    padding:34px 16px 26px;
+    text-align:center;
+  }
+  .hero .emoji{font-size:40px;display:block;margin-bottom:8px;}
+  .hero h1{
+    font-family:'Pretendard',sans-serif;
+    font-weight:700;
+    color:var(--gray-50);
+    font-size:23px;
+    margin:0;
+    line-height:1.4;
+  }
+  .hero p{color:var(--gray-400);font-size:13px;margin:8px 0 0;letter-spacing:0.2px;font-weight:400;}
+  .hero p a{color:var(--gray-400);text-decoration:none;border-bottom:1px solid var(--gray-500);padding-bottom:1px;}
+  .hero p a:hover{color:var(--gray-50);border-color:var(--gray-300);}
+
+  /* Section cards */
+  .section{
+    background:var(--card-bg);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    margin-top:16px;
+    padding:18px;
+    border:1px solid var(--gray-200);
+  }
+  .section h2{
+    font-weight:700;
+    font-size:15px;
+    margin:0 0 14px;
+    color:var(--gray-800);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section h2 .bar{width:4px;height:14px;background:var(--gray-400);border-radius:2px;display:inline-block;}
+
+  .rounds-grid{display:flex;flex-direction:column;gap:10px;}
+  .round-row{
+    display:grid;
+    grid-template-columns:44px 1fr 1fr;
+    gap:8px;
+    align-items:center;
+  }
+  .round-label{
+    font-weight:600;
+    font-size:13px;
+    color:var(--gray-600);
+    background:var(--gray-100);
+    border-radius:8px;
+    text-align:center;
+    padding:6px 0;
+  }
+  .field{position:relative;}
+  .field input{
+    width:100%;
+    border:1px solid var(--gray-200);
+    background:var(--gray-50);
+    border-radius:8px;
+    padding:9px 10px;
+    font-size:14px;
+    color:var(--gray-800);
+    outline:none;
+    -moz-appearance:textfield;
+  }
+  .field input:focus{border-color:var(--gray-500);background:#fff;}
+  .field-hint{font-size:10.5px;color:var(--gray-400);text-align:center;margin-top:3px;}
+
+  .totals{
+    margin-top:16px;
+    background:var(--gray-100);
+    border-radius:10px;
+    padding:14px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .totals .rows{font-size:12.5px;color:var(--gray-500);line-height:1.7;}
+  .totals .rows b{color:var(--gray-800);font-weight:600;}
+  .totals .grand{text-align:right;}
+  .totals .grand .label{font-size:11px;color:var(--gray-400);}
+  .totals .grand .value{font-weight:700;font-size:21px;color:var(--gray-800);}
+
+  /* People */
+  .person-card{
+    background:var(--card-bg);
+    border:1px solid var(--gray-200);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+    position:relative;
+  }
+  .person-top{display:flex;gap:8px;align-items:center;margin-bottom:12px;}
+  .person-num{
+    font-weight:700;
+    background:var(--gray-700);
+    color:var(--gray-50);
+    width:28px;height:28px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;
+    flex-shrink:0;
+  }
+  .person-top input[type="text"]{
+    flex:1;
+    border:none;
+    border-bottom:1.5px solid var(--gray-200);
+    background:transparent;
+    font-size:15px;
+    font-weight:600;
+    padding:6px 2px;
+    outline:none;
+    color:var(--gray-800);
+  }
+  .person-top input[type="text"]:focus{border-bottom-color:var(--gray-500);}
+  .remove-btn{
+    background:none;border:none;color:var(--gray-300);font-size:18px;cursor:pointer;padding:2px 6px;line-height:1;flex-shrink:0;
+  }
+  .remove-btn:hover{color:var(--gray-600);}
+
+  .option-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .option-row .opt-label{width:46px;font-size:12.5px;color:var(--gray-500);flex-shrink:0;}
+  .toggle-group{display:flex;gap:6px;flex:1;}
+  .toggle-btn{
+    flex:1;
+    border:1px solid var(--gray-200);
+    background:#fff;
+    border-radius:8px;
+    padding:7px 6px;
+    font-size:12.5px;
+    text-align:center;
+    cursor:pointer;
+    color:var(--gray-500);
+    transition:all .15s;
+    user-select:none;
+  }
+  .toggle-btn.active-pay{background:var(--gray-700);border-color:var(--gray-700);color:#fff;font-weight:600;}
+  .toggle-btn.active-exempt{background:var(--gray-400);border-color:var(--gray-400);color:#fff;font-weight:600;}
+
+  .reason-field{margin-top:4px;display:none;}
+  .reason-field.show{display:block;}
+  .reason-field input{
+    width:100%;
+    border:1px solid var(--gray-200);
+    background:var(--gray-50);
+    border-radius:8px;
+    padding:8px 10px;
+    font-size:12.5px;
+    outline:none;
+    color:var(--gray-800);
+  }
+  .reason-field input:focus{border-color:var(--gray-500);}
+
+  .add-btn{
+    width:100%;
+    margin-top:6px;
+    padding:13px;
+    border-radius:10px;
+    border:1px solid var(--gray-300);
+    background:#fff;
+    color:var(--gray-600);
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .add-btn:active{transform:scale(0.98);}
+
+  /* Result */
+  .result-card{
+    background:var(--gray-800);
+    border-radius:14px;
+    padding:18px;
+    color:var(--gray-50);
+    margin-top:18px;
+    box-shadow:var(--shadow);
+  }
+  .result-card h2{color:var(--gray-50);font-size:16px;font-weight:700;margin:0 0 12px;}
+  .result-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:9px 0;
+    border-bottom:1px solid rgba(255,255,255,0.10);
+    font-size:14px;
+  }
+  .result-line:last-child{border-bottom:none;}
+  .result-line .rname{font-weight:600;}
+  .result-line .rreason{display:block;font-size:11px;color:var(--gray-400);margin-top:2px;font-weight:400;}
+  .result-line .ramount{font-weight:700;color:var(--gray-50);font-size:15px;}
+
+  .check-note{font-size:11px;color:var(--gray-400);margin-top:10px;text-align:center;line-height:1.6;}
+
+  .copy-btn{
+    width:100%;
+    margin-top:14px;
+    padding:13px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.2);
+    background:transparent;
+    color:var(--gray-50);
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .copy-btn:active{transform:scale(0.98);}
+  .copy-feedback{
+    text-align:center;
+    font-size:12px;
+    color:var(--gray-400);
+    margin-top:6px;
+    height:14px;
+  }
+
+  .footer-note{text-align:center;font-size:11px;color:var(--gray-400);margin-top:22px;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>티거스톤이 회식비<br>계산을 도와줄게🐯</h1>
+  <p><a href="https://www.instagram.com/food.raw/" target="_blank" rel="noopener">@food.raw</a></p>
+</div>
+
+<div class="wrap">
+
+  <div class="section">
+    <h2><span class="bar"></span>차수별 금액 입력</h2>
+    <div class="rounds-grid" id="roundsGrid"></div>
+
+    <div class="totals">
+      <div class="rows">
+        식사총액 <b id="mealTotalDisp">0원</b><br>
+        주류총액 <b id="drinkTotalDisp">0원</b>
+      </div>
+      <div class="grand">
+        <div class="label">총액</div>
+        <div class="value" id="grandTotalDisp">0원</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><span class="bar"></span>인원 설정</h2>
+    <div id="peopleList"></div>
+    <button class="add-btn" id="addPersonBtn">+ 인원 추가</button>
+  </div>
+
+  <div class="result-card">
+    <h2>🐾 최종 정산 결과</h2>
+    <div id="resultList"></div>
+    <div class="check-note" id="checkNote"></div>
+    <button class="copy-btn" id="copyBtn">결과 텍스트로 복사하기</button>
+    <div class="copy-feedback" id="copyFeedback"></div>
+  </div>
+
+  <div class="footer-note">면제 처리된 금액은 나머지 인원에게 N분의 1로 재분배돼요</div>
+</div>
+
+<script>
+  const ROUND_NAMES = ['1차','2차','3차'];
+  let rounds = ROUND_NAMES.map(()=>({meal:0, drink:0}));
+  let people = [];
+  let personIdCounter = 0;
+
+  function newPerson(name){
+    personIdCounter++;
+    return { id: personIdCounter, name: name || '', mealExempt:false, drinkExempt:false, reason:'' };
+  }
+  people.push(newPerson('인원 1'));
+  people.push(newPerson('인원 2'));
+
+  function formatWon(n){
+    n = Math.round(n);
+    return n.toLocaleString('ko-KR') + '원';
+  }
+
+  function renderRounds(){
+    const grid = document.getElementById('roundsGrid');
+    grid.innerHTML = '';
+    ROUND_NAMES.forEach((name, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'round-row';
+      row.innerHTML = `
+        <div class="round-label">${name}</div>
+        <div class="field">
+          <input type="number" inputmode="numeric" min="0" placeholder="0" value="${rounds[idx].meal || ''}" data-round="${idx}" data-kind="meal">
+          <div class="field-hint">식사비</div>
+        </div>
+        <div class="field">
+          <input type="number" inputmode="numeric" min="0" placeholder="0" value="${rounds[idx].drink || ''}" data-round="${idx}" data-kind="drink">
+          <div class="field-hint">주류비</div>
+        </div>
+      `;
+      grid.appendChild(row);
+    });
+    grid.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input', (e)=>{
+        const r = parseInt(e.target.dataset.round);
+        const kind = e.target.dataset.kind;
+        rounds[r][kind] = parseFloat(e.target.value) || 0;
+        renderAll();
+      });
+    });
+  }
+
+  function renderPeople(){
+    const list = document.getElementById('peopleList');
+    list.innerHTML = '';
+    people.forEach((p, idx)=>{
+      const card = document.createElement('div');
+      card.className = 'person-card';
+      const showReason = p.mealExempt || p.drinkExempt;
+      card.innerHTML = `
+        <div class="person-top">
+          <div class="person-num">${idx+1}</div>
+          <input type="text" value="${p.name}" placeholder="이름 입력" data-id="${p.id}" data-field="name">
+          ${people.length > 1 ? `<button class="remove-btn" data-id="${p.id}" title="삭제">✕</button>` : ''}
+        </div>
+        <div class="option-row">
+          <div class="opt-label">식사비</div>
+          <div class="toggle-group">
+            <div class="toggle-btn ${!p.mealExempt ? 'active-pay' : ''}" data-id="${p.id}" data-field="mealExempt" data-value="false">1/n</div>
+            <div class="toggle-btn ${p.mealExempt ? 'active-exempt' : ''}" data-id="${p.id}" data-field="mealExempt" data-value="true">면제</div>
+          </div>
+        </div>
+        <div class="option-row">
+          <div class="opt-label">주류비</div>
+          <div class="toggle-group">
+            <div class="toggle-btn ${!p.drinkExempt ? 'active-pay' : ''}" data-id="${p.id}" data-field="drinkExempt" data-value="false">1/n</div>
+            <div class="toggle-btn ${p.drinkExempt ? 'active-exempt' : ''}" data-id="${p.id}" data-field="drinkExempt" data-value="true">면제</div>
+          </div>
+        </div>
+        <div class="reason-field ${showReason ? 'show' : ''}">
+          <input type="text" value="${p.reason}" placeholder="면제 사유 (예: 술 안 마심, 늦참)" data-id="${p.id}" data-field="reason">
+        </div>
+      `;
+      list.appendChild(card);
+    });
+
+    list.querySelectorAll('input[data-field="name"]').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        const id = parseInt(e.target.dataset.id);
+        const p = people.find(x=>x.id===id);
+        p.name = e.target.value;
+        renderResults();
+      });
+    });
+    list.querySelectorAll('input[data-field="reason"]').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        const id = parseInt(e.target.dataset.id);
+        const p = people.find(x=>x.id===id);
+        p.reason = e.target.value;
+        renderResults();
+      });
+    });
+    list.querySelectorAll('.toggle-btn').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const id = parseInt(e.target.dataset.id);
+        const field = e.target.dataset.field;
+        const value = e.target.dataset.value === 'true';
+        const p = people.find(x=>x.id===id);
+        p[field] = value;
+        renderAll();
+      });
+    });
+    list.querySelectorAll('.remove-btn').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const id = parseInt(e.target.dataset.id);
+        people = people.filter(x=>x.id!==id);
+        renderAll();
+      });
+    });
+  }
+
+  function calc(){
+    const mealTotal = rounds.reduce((s,r)=>s+r.meal,0);
+    const drinkTotal = rounds.reduce((s,r)=>s+r.drink,0);
+    const mealPayers = people.filter(p=>!p.mealExempt).length;
+    const drinkPayers = people.filter(p=>!p.drinkExempt).length;
+    const mealPer = mealPayers > 0 ? mealTotal / mealPayers : 0;
+    const drinkPer = drinkPayers > 0 ? drinkTotal / drinkPayers : 0;
+    const results = people.map(p=>{
+      const meal = p.mealExempt ? 0 : mealPer;
+      const drink = p.drinkExempt ? 0 : drinkPer;
+      return { ...p, meal, drink, amount: meal + drink };
+    });
+    return { mealTotal, drinkTotal, grandTotal: mealTotal + drinkTotal, mealPer, drinkPer, results };
+  }
+
+  function renderTotals(){
+    const { mealTotal, drinkTotal, grandTotal } = calc();
+    document.getElementById('mealTotalDisp').textContent = formatWon(mealTotal);
+    document.getElementById('drinkTotalDisp').textContent = formatWon(drinkTotal);
+    document.getElementById('grandTotalDisp').textContent = formatWon(grandTotal);
+  }
+
+  function renderResults(){
+    const data = calc();
+    const list = document.getElementById('resultList');
+    list.innerHTML = '';
+    data.results.forEach((r, idx)=>{
+      const line = document.createElement('div');
+      line.className = 'result-line';
+      const reasonHtml = (r.mealExempt || r.drinkExempt) && r.reason
+        ? `<span class="rreason">${(r.mealExempt && r.drinkExempt) ? '전체 면제' : (r.mealExempt ? '식사 면제' : '주류 면제')} · ${escapeHtml(r.reason)}</span>`
+        : ((r.mealExempt || r.drinkExempt) ? `<span class="rreason">${(r.mealExempt && r.drinkExempt) ? '전체 면제' : (r.mealExempt ? '식사 면제' : '주류 면제')}</span>` : '');
+      line.innerHTML = `
+        <div class="rname">${escapeHtml(r.name || ('인원 ' + (idx+1)))}${reasonHtml}</div>
+        <div class="ramount">${formatWon(r.amount)}</div>
+      `;
+      list.appendChild(line);
+    });
+    const sum = data.results.reduce((s,r)=>s+r.amount,0);
+    const note = document.getElementById('checkNote');
+    note.textContent = `인원 합계 ${formatWon(sum)} · 총액 ${formatWon(data.grandTotal)} (반올림으로 1~2원 오차가 있을 수 있어요)`;
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function renderAll(){
+    renderPeople();
+    renderTotals();
+    renderResults();
+  }
+
+  document.getElementById('addPersonBtn').addEventListener('click', ()=>{
+    people.push(newPerson('인원 ' + (people.length + 1)));
+    renderAll();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', ()=>{
+    const data = calc();
+    let text = '🐯 티거스톤이 계산을 도와줄게\n\n';
+    text += `식사총액 ${formatWon(data.mealTotal)} / 주류총액 ${formatWon(data.drinkTotal)}\n`;
+    text += `총액 ${formatWon(data.grandTotal)}\n\n`;
+    data.results.forEach((r, idx)=>{
+      const name = r.name || ('인원 ' + (idx+1));
+      let tag = '';
+      if(r.mealExempt || r.drinkExempt){
+        tag = ` (${(r.mealExempt && r.drinkExempt) ? '전체 면제' : (r.mealExempt ? '식사 면제' : '주류 면제')}${r.reason ? ' - ' + r.reason : ''})`;
+      }
+      text += `${name}: ${formatWon(r.amount)}${tag}\n`;
+    });
+    navigator.clipboard.writeText(text).then(()=>{
+      const fb = document.getElementById('copyFeedback');
+      fb.textContent = '복사됐어요! 카톡에 붙여넣기 해보세요 🐾';
+      setTimeout(()=>{ fb.textContent=''; }, 2500);
+    }).catch(()=>{
+      const fb = document.getElementById('copyFeedback');
+      fb.textContent = '복사에 실패했어요. 직접 선택해서 복사해주세요.';
+    });
+  });
+
+  renderRounds();
+  renderAll();
+</script>
+
+</body>
+</html>
